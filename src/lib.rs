@@ -1,5 +1,7 @@
 use std::fs;
-
+use std::env;
+use std:: process;
+use std::error::Error;
 
 #[derive(Debug)]
 pub struct Config{
@@ -18,7 +20,19 @@ impl Config{
         Ok(Config{ query, file_path })
     }
 
-    pub fn reded(self){
-        println!("{}", fs::read_to_string(self.file_path).expect("Dafaq"))
-    }
+    // pub fn reded(self){
+    //     println!("{}", fs::read_to_string(self.file_path).expect("Should be able to read the file"))
+    // }
+}
+
+
+pub fn run() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = env::args().collect();
+    let config = Config::new(&args).unwrap_or_else(|err| {
+        println!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+    let contents = fs::read_to_string(config.file_path)?;
+    println!("{contents}");
+    Ok(())
 }
