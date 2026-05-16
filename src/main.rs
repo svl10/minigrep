@@ -1,10 +1,13 @@
+use std::process;
 use std::env;
-use std::fs;
+use::minigrep::Config;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let query = &args[1];
-    let file_path = &args[2];
-    let ts = fs::read_to_string(file_path).expect("Make sure file exist");
-    println!("{query} {file_path} {ts:?}");
+    let config = Config::new(&args).unwrap_or_else(|err| {
+        println!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+
+    config.reded();
 }
