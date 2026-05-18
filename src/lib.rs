@@ -46,11 +46,12 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     });
     let contents = fs::read_to_string(config.file_path)?;
     
-    for line in search(&config.query, &contents){
-        println!("{line}");
-    }
     
-    println!("{contents}");
+    let result = search(&config.query, &contents);
+    for i in &result{
+        println!("{i}");
+    };
+
     Ok(())
 }
 
