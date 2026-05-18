@@ -1,5 +1,5 @@
 use minigrep;
 
 fn main() {
-    minigrep::run();
+    let _ = minigrep::run();
 }

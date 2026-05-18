@@ -2,6 +2,7 @@ use std::fs;
 use std::env;
 use std:: process;
 use std::error::Error;
+use std::task::Context;
 
 #[derive(Debug)]
 pub struct Config{
@@ -23,8 +24,19 @@ impl Config{
     // pub fn reded(self){
     //     println!("{}", fs::read_to_string(self.file_path).expect("Should be able to read the file"))
     // }
+
 }
 
+pub fn search<'a>(query: &str, contents:&'a str) -> Vec<&'a str> {
+    let mut results = Vec::new();
+    for line in contents.lines() {
+        if line.contains(query){
+        results.push(line);
+        }
+    }
+
+    results
+}
 
 pub fn run() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();
@@ -33,6 +45,31 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         process::exit(1);
     });
     let contents = fs::read_to_string(config.file_path)?;
+    
+    for line in search(&config.query, &contents){
+        println!("{line}");
+    }
+    
     println!("{contents}");
     Ok(())
+}
+
+
+
+#[cfg(test)]
+mod test{
+
+    use super::*;
+
+    #[test]
+    fn one_result() {
+        let query = "duct";
+        let contents = "\
+Rust:
+safe, fast, productive.
+Pick three.";
+        
+        assert_eq!(vec!["safe, fast, productive."], search(query, contents));
+    }
+
 }
