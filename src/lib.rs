@@ -1,8 +1,6 @@
 use std::fs;
 use std::env;
-use std:: process;
 use std::error::Error;
-use std::task::Context;
 
 #[derive(Debug)]
 pub struct Config{
@@ -51,14 +49,9 @@ pub fn search_case_insensitivity<'a>(query: &str, contents:&'a str) -> Vec<&'a s
     results
 }
 
-pub fn run() -> Result<(), Box<dyn Error>> {
-    let args: Vec<String> = env::args().collect();
-    let config = Config::new(&args).unwrap_or_else(|err| {
-        println!("Problem parsing arguments: {err}");
-        process::exit(1);
-    });
-    let contents = fs::read_to_string(config.file_path)?;
+pub fn run(config: Config) -> Result<(), Box<dyn Error>> {
     
+    let contents = fs::read_to_string(config.file_path)?;
     
     let result = if config.ignore_case {
         search_case_insensitivity(&config.query, &contents)                
