@@ -1,6 +1,6 @@
 use minigrep::{Config, run};
 use std::env;
-use std:: process;
+use std::process;
 fn main() {
     // let args: Vec<String> = env::args().collect();
 
@@ -13,5 +13,4 @@ fn main() {
         eprint!("Application error: {e}");
         process::exit(1);
     }
-
 }

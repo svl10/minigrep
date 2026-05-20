@@ -1,75 +1,74 @@
-use std::fs;
 use std::env;
 use std::error::Error;
+use std::fs;
 
 #[derive(Debug)]
-pub struct Config{
+pub struct Config {
     query: String,
     file_path: String,
-    ignore_case: bool
+    ignore_case: bool,
 }
 
-impl Config{
-    pub fn new(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str>{
+impl Config {
+    pub fn new(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
         args.next();
 
         let query = match args.next() {
             Some(arg) => arg,
             None => return Err("Didn't get string query"),
         };
-        let file_path = match args.next(){
+        let file_path = match args.next() {
             Some(arg) => arg,
             None => return Err("Didn't get string file path"),
         };
 
         let ignore_case = env::var("IGNORE_CASE").is_ok();
-        Ok(Config{ query, file_path, ignore_case})
-        
+        Ok(Config {
+            query,
+            file_path,
+            ignore_case,
+        })
     }
 
     // pub fn reded(self){
     //     println!("{}", fs::read_to_string(self.file_path).expect("Should be able to read the file"))
     // }
-
 }
 
-pub fn search<'a>(query: &str, contents:&'a str) -> Vec<&'a str> {
-    contents.lines().filter(|line| line.contains(query)).collect()
+pub fn search<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
+    contents
+        .lines()
+        .filter(|line| line.contains(query))
+        .collect()
 }
 
-pub fn search_case_insensitivity<'a>(query: &str, contents:&'a str) -> Vec<&'a str>{
+pub fn search_case_insensitivity<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
     let query = query.to_lowercase();
-    let mut results = Vec::new();
-    for line in contents.lines(){
-        if line.to_lowercase().contains(&query){
-            results.push(line);
-        }
-    }
-    results
+
+    contents
+        .lines()
+        .filter(|line| line.to_lowercase().contains(&query))
+        .collect()
 }
 
 pub fn run(config: Config) -> Result<(), Box<dyn Error>> {
-    
     let contents = fs::read_to_string(config.file_path)?;
-    
+
     let result = if config.ignore_case {
-        search_case_insensitivity(&config.query, &contents)                
+        search_case_insensitivity(&config.query, &contents)
     } else {
-        
         search(&config.query, &contents)
     };
 
-    for i in &result{
+    for i in &result {
         println!("{i}");
-    };
+    }
 
     Ok(())
 }
 
-
-
 #[cfg(test)]
-mod test{
+mod test {
 
     use super::*;
 
@@ -80,7 +79,7 @@ mod test{
 Rust:
 safe, fast, productive.
 Pick three.";
-        
+
         assert_eq!(vec!["safe, fast, productive."], search(query, contents));
     }
 
@@ -93,7 +92,9 @@ safe, fast, productive.
 Pick three.
 Trust me.";
 
-        assert_eq!(vec!["Rust:", "Trust me."], search_case_insensitivity(query, contents));
+        assert_eq!(
+            vec!["Rust:", "Trust me."],
+            search_case_insensitivity(query, contents)
+        );
     }
-
 }
